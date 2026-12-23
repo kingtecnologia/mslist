@@ -27,10 +27,14 @@
     function codigo(sha) {
         const botao = el('button', { type: 'button', class: 'copiar' }, 'Copiar');
         botao.onclick = function () {
-            navigator.clipboard.writeText(sha).then(
-                function () { botao.textContent = 'Copiado'; },
-                function () { getSelection().selectAllChildren(texto); botao.textContent = 'Selecionado'; }
-            );
+            // execCommand funciona dentro do quadro do site, onde o navegador bloqueia navigator.clipboard.
+            getSelection().selectAllChildren(texto);
+            if (document.execCommand('copy')) {
+                getSelection().removeAllRanges();
+                botao.textContent = 'Copiado';
+            } else {
+                botao.textContent = 'Selecionado';
+            }
             setTimeout(function () { botao.textContent = 'Copiar'; }, 2000);
         };
         const texto = el('code', {}, sha);
