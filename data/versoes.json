@@ -1,0 +1,143 @@
+[
+  {
+    "id": "26h2",
+    "nome": "Windows 11 26H2",
+    "situacao": "Versão atual",
+    "recebe": true,
+    "arquivos": [
+      {
+        "titulo": "Direto da Microsoft",
+        "bits": 64,
+        "url": "https://www.microsoft.com/pt-br/software-download/windows11"
+      },
+      {
+        "titulo": "64 bits, edição de novembro de 2026",
+        "bits": 64,
+        "url": "https://archive.org/download/Windows-11-version-26h2-26300.9974-Part_2-ISO-Files/Files/pt-br_windows_11_consumer_editions_version_26h2_updated_nov_2026_x64_dvd_699230be.iso",
+        "bytes": 9002829824,
+        "secundario": true
+      }
+    ]
+  },
+  {
+    "id": "3262",
+    "nome": "Windows 11 25H2",
+    "situacao": "Recebe atualizações",
+    "recebe": true,
+    "arquivos": [
+      {
+        "titulo": "64 bits",
+        "bits": 64,
+        "url": "https://archive.org/download/Win11v25H2PTBx64/Win11_25H2_BrazilianPortuguese_x64.iso",
+        "bytes": 7433721856,
+        "sha256": "ba16148fd43510ebafc0c2bd7e6064b4833facae45b8819346eb10ec36f2e536"
+      }
+    ]
+  },
+  {
+    "id": "3113",
+    "nome": "Windows 11 24H2",
+    "situacao": "Sem atualizações",
+    "recebe": false,
+    "arquivos": [
+      {
+        "titulo": "64 bits",
+        "bits": 64,
+        "url": "https://archive.org/download/Win11v24H2PTBx64/Win11_24H2_BrazilianPortuguese_x64.iso",
+        "bytes": 5558304768,
+        "sha256": "1bc63e9c62fe3eb7e46778f24c790933770fa7430304583bbdf96b47a5d61f1f"
+      }
+    ]
+  },
+  {
+    "id": "2860",
+    "nome": "Windows 11 23H2",
+    "situacao": "Sem atualizações",
+    "recebe": false,
+    "arquivos": [
+      {
+        "titulo": "64 bits",
+        "bits": 64,
+        "url": "https://archive.org/download/win11_23h2_brazilianportuguese_x64v2/Win11_23H2_BrazilianPortuguese_x64v2.iso",
+        "bytes": 6507489280,
+        "sha256": "185e1d1511c092e9b53580193789c378a7344c2948df3d6e68e7695e3c02a964"
+      }
+    ]
+  },
+  {
+    "id": "2616",
+    "nome": "Windows 11 22H2",
+    "situacao": "Sem atualizações",
+    "recebe": false,
+    "arquivos": [
+      {
+        "titulo": "64 bits",
+        "bits": 64,
+        "url": "https://archive.org/download/Win11v22H2PTBx64/Win11_22H2_BrazilianPortuguese_x64v2.iso",
+        "bytes": 5560375296
+      }
+    ]
+  },
+  {
+    "id": "2618",
+    "nome": "Windows 10 22H2",
+    "situacao": "Atualizações só pelo ESU",
+    "recebe": false,
+    "arquivos": [
+      {
+        "titulo": "64 bits",
+        "bits": 64,
+        "url": "https://archive.org/download/win10-22h2-brazilian-portuguese-and-european-portuguese/Win10_22H2_BrazilianPortuguese_x64v1.iso",
+        "bytes": 5826543616,
+        "sha256": "0ca714572fcb5b8ce480acc3c93eaf2f34cc6507df5f693cff021bf4a32fac68"
+      },
+      {
+        "titulo": "32 bits",
+        "bits": 32,
+        "url": "https://archive.org/download/win10-22h2-brazilian-portuguese-and-european-portuguese/Win10_22H2_BrazilianPortuguese_x32v1.iso",
+        "bytes": 4100302848,
+        "sha256": "69e4b7ed9e5d7cea72c075e63a493c867275608b8f9e9d1fe7d711459b32d1be"
+      }
+    ]
+  },
+  {
+    "id": "52",
+    "nome": "Windows 8.1",
+    "situacao": "Sem atualizações",
+    "recebe": false,
+    "arquivos": [
+      {
+        "titulo": "64 bits",
+        "bits": 64,
+        "url": "https://archive.org/download/win-8.1-brazilian-portuguese/Win8.1_BrazilianPortuguese_x64.iso",
+        "bytes": 4315660288
+      },
+      {
+        "titulo": "32 bits",
+        "bits": 32,
+        "url": "https://archive.org/download/win-8.1-brazilian-portuguese/Win8.1_BrazilianPortuguese_x32.iso",
+        "bytes": 3193485312
+      }
+    ]
+  },
+  {
+    "id": "48",
+    "nome": "Windows 8.1 Single Language",
+    "situacao": "Sem atualizações",
+    "recebe": false,
+    "arquivos": [
+      {
+        "titulo": "64 bits",
+        "bits": 64,
+        "url": "https://archive.org/download/win-8.1-brazilian-portuguese/Win8.1_SingleLang_BrazilianPortuguese_x64.iso",
+        "bytes": 4188528640
+      },
+      {
+        "titulo": "32 bits",
+        "bits": 32,
+        "url": "https://archive.org/download/win-8.1-brazilian-portuguese/Win8.1_SingleLang_BrazilianPortuguese_x32.iso",
+        "bytes": 3099142144
+      }
+    ]
+  }
+]
