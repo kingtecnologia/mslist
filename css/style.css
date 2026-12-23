@@ -21,3 +21,50 @@
 #use-shared-session {
     display: none;
 }
+
+.arquivo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin: 0 0 12px;
+    padding: 16px;
+    border: 1px solid rgba(128, 128, 128, .35);
+    border-radius: 10px;
+}
+
+.arquivo > div {
+    flex: 1 1 220px;
+}
+
+.arquivo strong,
+.arquivo small {
+    display: block;
+}
+
+.arquivo small {
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.arquivo .baixar {
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: #1d76d2;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.arquivo .baixar:hover {
+    background: #1666b9;
+}
+
+.arquivo details {
+    flex: 1 1 100%;
+    margin: 0;
+}
+
+.arquivo code {
+    overflow-wrap: anywhere;
+}
