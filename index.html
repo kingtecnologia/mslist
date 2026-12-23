@@ -2,58 +2,17 @@
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta property="description" content="Downloads do Windows em ISO">
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="og:site_name" content="Downloads do Windows em ISO">
-    <meta property="og:title" content="Downloads do Windows em ISO">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="ISOs do Windows 11, 10 e 8.1 em português do Brasil.">
+    <meta property="og:title" content="ISOs do Windows em português">
     <meta property="og:type" content="website">
-    <meta property="og:description" content="Downloads do Windows em ISO">
-    <meta property="og:image" content="/img/cover.png">
-    <title>Downloads do Windows em ISO</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.min.css">
-    <link rel="stylesheet" href="css/style.css">
-    <script defer src="js/msdl.js"></script>
+    <meta property="og:image" content="https://kingtecnologia.github.io/mslist/img/cover.png">
+    <title>ISOs do Windows em português</title>
+    <link rel="stylesheet" href="css/style.css?v=2">
+    <script defer src="js/msdl.js?v=2"></script>
 </head>
 <body>
-    <div id="products-list">
-        <h2>Selecione o produto</h2>
-        <input id="search-products" type="search" placeholder="Pesquisar..." onInput="updateResults();">
-        <div id="quick-search">
-            📌
-            <button onClick="setSearch('Windows 8\\.1');">Windows 8.1</button>
-            <button onClick="setSearch('Windows 10 22H2');">Windows 10</button>
-            <button onClick="setSearch('25H2');">Windows 11</button>
-        </div>
-        <table style="table-layout: auto;">
-            <thead>
-                <tr>
-                    <th>Produto</th>
-                    <th>ID</th>
-                </tr>
-            </thead>
-            <tbody id="products-table-body"></tbody>
-        </table>
-    </div>
-
-    <div id="msdl-ms-content"></div>
-
-    <div id="msdl-please-wait">
-        <h2>Aguarde...</h2>
-        <p>Aguarde, estamos processando sua solicitação.</p>
-    </div>
-
-    <div id="msdl-processing-error">
-        <h2>Erro</h2>
-        <p>Ocorreu um erro ao processar a sua solicitação. Tente novamente.</p>
-    </div>
-
-    <div id="back-to-products">
-        <hr>
-        <button onClick="backToProducts();">Voltar para a lista</button>
-    </div>
-
-    <input id="msdl-session-id" type="hidden">
+    <main id="quadro" aria-live="polite"><p>Carregando...</p></main>
+    <noscript><p>Ative o JavaScript para ver os links ou use a <a href="https://www.microsoft.com/pt-br/software-download/">página da Microsoft</a>.</p></noscript>
 </body>
-
 </html>
