@@ -1,334 +1,107 @@
-const apiUrl = "https://api.gravesoft.dev/msdl/"
+// ISOs do Windows em português. A lista fica em data/versoes.json: para trocar um link, edite só esse arquivo.
+// Endereços: #26h2 abre uma versão; #2618-32 abre a versão com o arquivo de 32 bits primeiro; sem # mostra a lista.
+(function () {
+    const quadro = document.getElementById('quadro');
+    const SITE = 'https://www.kingtecnologia.com';
+    let versoes = [];
 
-const sessionId = document.getElementById('msdl-session-id');
-const msContent = document.getElementById('msdl-ms-content');
-const pleaseWait = document.getElementById('msdl-please-wait');
-const processingError = document.getElementById('msdl-processing-error');
-
-const productsList = document.getElementById('products-list');
-const backToProductsDiv = document.getElementById('back-to-products');
-
-// Arquivos em português guardados no Internet Archive. A Microsoft passou a recusar os pedidos automáticos em 2026.
-let arquivos = {};
-let availableProducts = {};
-let skuId;
-
-function uuidv4() {
-    return ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c =>
-        (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
-    );
-}
-
-function updateVars() {
-    let id = document.getElementById('product-languages').value;
-    if (id == "") {
-        document.getElementById('submit-sku').disabled = 1;
-        return;
+    // el('a', {href: '...'}, 'texto', outroElemento)
+    function el(tag, atributos, ...filhos) {
+        const e = document.createElement(tag);
+        for (const k in atributos) {
+            if (k === 'onclick') e.onclick = atributos[k];
+            else e.setAttribute(k, atributos[k]);
+        }
+        e.append(...filhos.filter(Boolean));
+        return e;
     }
 
-    document.getElementById('submit-sku').disabled = 0;
+    function link(url, texto, classe) {
+        return el('a', { href: url, target: '_blank', rel: 'noopener', class: classe || '' }, texto);
+    }
 
-    return JSON.parse(id)['id'];
-}
+    function selo(v) {
+        return el('span', { class: 'selo ' + (v.recebe ? 'ok' : 'fim') }, v.situacao);
+    }
 
-function langJsonStrToHTML(jsonStr) {
-    let json = JSON.parse(jsonStr);
-    let container = document.createElement('div');
+    function codigo(sha) {
+        const botao = el('button', { type: 'button', class: 'copiar' }, 'Copiar');
+        botao.onclick = function () {
+            navigator.clipboard.writeText(sha).then(
+                function () { botao.textContent = 'Copiado'; },
+                function () { getSelection().selectAllChildren(texto); botao.textContent = 'Selecionado'; }
+            );
+            setTimeout(function () { botao.textContent = 'Copiar'; }, 2000);
+        };
+        const texto = el('code', {}, sha);
+        const d = el('details', {}, el('summary', {}, 'Código SHA-256 da Microsoft'), el('div', { class: 'sha' }, texto, botao));
+        d.ontoggle = avisarAltura;
+        return d;
+    }
 
-    let header = document.createElement('h2');
-    header.textContent = "Selecione o idioma do produto";
-    container.appendChild(header);
+    function cartao(a) {
+        const oficial = !a.bytes;
+        const detalhe = oficial ? 'Página oficial, com a versão mais nova' : 'ISO de ' + (a.bytes / 1e9).toFixed(1).replace('.', ',') + ' GB, no Internet Archive';
+        const b = link(a.url, oficial ? 'Abrir na Microsoft' : 'Baixar ISO', 'baixar' + (a.secundario ? ' leve' : ''));
+        b.setAttribute('aria-label', b.textContent + ': ' + a.titulo);
+        return el('div', { class: 'cartao' }, el('div', { class: 'info' }, el('strong', {}, a.titulo), el('small', {}, detalhe)), b, a.sha256 && codigo(a.sha256));
+    }
 
-    let info = document.createElement('p');
-    info.innerHTML = "Você precisará escolher o mesmo idioma ao instalar o Windows. Para ver qual idioma você está usando atualmente, vá em <strong>Hora e idioma</strong> nas configurações ou em <strong>Região</strong> no Painel de Controle.";
-    container.appendChild(info);
+    function mostrarVersao(v, bits) {
+        const arquivos = v.arquivos.slice().sort(function (a, b) { return (b.bits === bits) - (a.bits === bits); });
+        const deTerceiros = arquivos.filter(function (a) { return a.bytes; });
+        const comCodigo = deTerceiros.filter(function (a) { return a.sha256; });
+        let aviso = '';
+        if (deTerceiros.length) {
+            const uma = deTerceiros.length === 1;
+            aviso = (uma ? 'A ISO do Internet Archive foi enviada por um usuário' : 'As ISOs do Internet Archive foram enviadas por usuários') + ', não pela Microsoft. ' + (
+                comCodigo.length ? 'Antes de instalar, compare o SHA-256 do arquivo com o código acima.'
+                    : arquivos.length > deTerceiros.length ? 'Sempre que puder, prefira a página oficial.'
+                        : 'Não encontramos o código oficial ' + (uma ? 'dela' : 'delas') + ' para comparar.');
+        }
+        quadro.replaceChildren(
+            el('header', {}, el('h2', {}, v.nome), selo(v)),
+            el('div', { class: 'lista' }, ...arquivos.map(cartao)),
+            el('p', { class: 'aviso' }, aviso),
+            el('p', { class: 'rodape' }, el('button', { type: 'button', class: 'voltar', onclick: function () { location.hash = ''; } }, 'Ver todas as versões'), link(SITE + '/baixar-iso-windows/', 'Outro idioma ou ajuda para instalar'))
+        );
+    }
 
-    let select = document.createElement('select');
-    select.id = "product-languages";
+    function mostrarLista() {
+        quadro.replaceChildren(
+            el('header', {}, el('h2', {}, 'Escolha a versão')),
+            el('div', { class: 'lista' }, ...versoes.map(function (v) {
+                return el('a', { href: '#' + v.id, class: 'versao' }, el('strong', {}, v.nome), selo(v));
+            })),
+            el('p', { class: 'rodape' }, 'Todas em português do Brasil.')
+        );
+    }
 
-    let defaultOption = document.createElement('option');
-    defaultOption.value = "";
-    defaultOption.selected = "selected";
-    defaultOption.textContent = "Selecionar";
-    select.appendChild(defaultOption);
+    function atualizar() {
+        const [id, bits] = location.hash.slice(1).toLowerCase().split('-');
+        const v = versoes.find(function (x) { return x.id === id; });
+        if (v) mostrarVersao(v, Number(bits) || 64);
+        else mostrarLista();
+        avisarAltura();
+    }
 
-    json.Skus.forEach(sku => {
-        let option = document.createElement('option');
-        option.value = JSON.stringify({ id: sku.Id });
-        option.textContent = sku.LocalizedLanguage;
-        select.appendChild(option);
+    // Conversa com o site: envia a altura do quadro e recebe o tema claro ou escuro.
+    function avisarAltura() {
+        if (parent !== window) parent.postMessage({ mslist: Math.ceil(quadro.getBoundingClientRect().height) }, '*');
+    }
+
+    addEventListener('message', function (e) {
+        if (/^https:\/\/(www\.)?kingtecnologia\.com$/.test(e.origin) && e.data && /^(light|dark)$/.test(e.data.tema)) {
+            document.documentElement.dataset.tema = e.data.tema;
+        }
     });
+    addEventListener('hashchange', atualizar);
+    new ResizeObserver(avisarAltura).observe(quadro);
 
-    container.appendChild(select);
-
-    let button = document.createElement('button');
-    button.id = "submit-sku";
-    button.textContent = "Confirmar";
-    button.disabled = true;
-    button.setAttribute("onClick", "getDownload();");
-
-    container.appendChild(button);
-
-    return container.innerHTML;
-}
-
-function onLanguageXhrChange() {
-    if (!(this.status == 200))
-        return;
-
-    if (pleaseWait.style.display != "block")
-        return;
-
-    pleaseWait.style.display = "none";
-    msContent.style.display = "block";
-
-    let langHtml = langJsonStrToHTML(this.responseText);
-
-    msContent.innerHTML = langHtml
-
-    let submitSku = document.getElementById('submit-sku');
-    submitSku.setAttribute("onClick", "getDownload();");
-
-    let prodLang = document.getElementById('product-languages');
-    prodLang.setAttribute("onChange", "updateVars();");
-
-    updateVars();
-}
-
-function onDownloadsXhrChange() {
-    if (!(this.status == 200)) {
-        processingError.style.display = "block";
-        return;
-    }
-
-    let response = JSON.parse(this.responseText);
-
-    if (pleaseWait.style.display != "block") return;
-
-    pleaseWait.style.display = "none";
-    msContent.style.display = "block";
-    msContent.innerHTML = "";
-
-    if (response.ProductDownloadOptions && response.ProductDownloadOptions.length > 0) {
-        let header = document.createElement('h2');
-        header.textContent = `${response.ProductDownloadOptions[0].ProductDisplayName} ${response.ProductDownloadOptions[0].LocalizedLanguage}`
-        msContent.appendChild(header);
-
-        response.ProductDownloadOptions.forEach(option => {
-            let downloadButton = document.createElement('a');
-            downloadButton.href = option.Uri;
-            let raw_link = option.Uri.split('?')[0];
-            downloadButton.textContent = raw_link.split('/').pop();;
-            downloadButton.target = "_blank";
-
-            let br = document.createElement('br');
-
-            msContent.appendChild(downloadButton);
-            msContent.appendChild(br);
+    fetch('data/versoes.json')
+        .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+        .then(function (d) { versoes = d; atualizar(); })
+        .catch(function () {
+            quadro.replaceChildren(el('h2', {}, 'Não foi possível carregar a lista'), el('p', {}, 'Recarregue a página ou use a ', link('https://www.microsoft.com/pt-br/software-download/', 'página da Microsoft'), '.'));
         });
-    } else {
-        let id = window.location.hash.substring(1);
-        msContent.innerHTML = "<h2>A Microsoft não liberou o link</h2><p>Ela está recusando os pedidos automáticos desta página. " + (arquivos[id] ? "Use o arquivo em português ou a" : "Use a") + " <a href='https://www.kingtecnologia.com/baixar-iso-windows/' target='_blank' rel='noopener'>página oficial, pelo nosso assistente</a>.</p>";
-        if (arquivos[id]) {
-            let b = document.createElement('button');
-            b.textContent = "Ver o arquivo em português";
-            b.onclick = function () { mostrarArquivos(id); };
-            msContent.appendChild(b);
-        }
-    }
-}
-
-function getLanguages(productId) {
-    let url = `${apiUrl}skuinfo?product_id=${productId}`;
-    let xhr = new XMLHttpRequest();
-    xhr.onload = onLanguageXhrChange;
-    xhr.open("GET", url, true);
-    xhr.send();
-}
-
-function getDownload() {
-    msContent.style.display = "none";
-    pleaseWait.style.display = "block";
-
-    skuId = skuId ? skuId : updateVars();
-
-    let url = apiUrl + "proxy" + "?product_id=" + window.location.hash.substring(1) + "&sku_id=" + skuId;
-
-    let xhr = new XMLHttpRequest();
-    xhr.onload = onDownloadsXhrChange;
-    xhr.open("GET", url, true);
-    xhr.send();
-}
-
-function backToProducts() {
-    backToProductsDiv.style.display = 'none';
-    productsList.style.display = 'block';
-    msContent.style.display = 'none';
-    pleaseWait.style.display = 'none';
-    processingError.style.display = 'none';
-
-    window.location.hash = "";
-    skuId = null;
-}
-
-function prepareDownload(id) {
-    productsList.style.display = 'none';
-    backToProductsDiv.style.display = 'block';
-    skuId = null;
-
-    if (arquivos[id]) {
-        mostrarArquivos(id);
-        return;
-    }
-
-    pedirMicrosoft(id);
-}
-
-function pedirMicrosoft(id) {
-    msContent.style.display = "none";
-    processingError.style.display = "none";
-    pleaseWait.style.display = "block";
-
-    getLanguages(id);
-}
-
-function elemento(tag, texto, classe) {
-    let e = document.createElement(tag);
-    if (texto) e.textContent = texto;
-    if (classe) e.className = classe;
-    return e;
-}
-
-function mostrarArquivos(id) {
-    pleaseWait.style.display = "none";
-    processingError.style.display = "none";
-    msContent.style.display = "block";
-    msContent.innerHTML = "";
-    msContent.appendChild(elemento('h2', 'Português do Brasil'));
-
-    arquivos[id].forEach(function (a) {
-        let caixa = elemento('div', '', 'arquivo');
-        let texto = elemento('div');
-        texto.appendChild(elemento('strong', a.titulo));
-        texto.appendChild(elemento('small', 'Arquivo ISO de ' + (a.bytes / 1e9).toFixed(1).replace('.', ',') + ' GB, no Internet Archive' + (a.conferido ? '. Igual ao original da Microsoft' : '')));
-        let link = elemento('a', 'Baixar ISO', 'baixar');
-        link.href = a.url;
-        link.target = '_blank';
-        link.rel = 'noopener';
-        link.setAttribute('aria-label', 'Baixar ISO: ' + a.titulo);
-        caixa.appendChild(texto);
-        caixa.appendChild(link);
-        if (a.sha256) {
-            let d = elemento('details');
-            d.appendChild(elemento('summary', 'Código SHA-256 da Microsoft'));
-            d.appendChild(elemento('code', a.sha256));
-            caixa.appendChild(d);
-        }
-        msContent.appendChild(caixa);
-    });
-
-    if (arquivos[id].some(function (a) { return !a.conferido; })) {
-        msContent.appendChild(elemento('p', 'Arquivos enviados ao Internet Archive por usuários, não pela Microsoft. ' + (arquivos[id].some(function (a) { return a.sha256; }) ? 'Antes de instalar, compare o SHA-256 da ISO com o código acima.' : 'Não encontramos o código oficial desta versão para comparar.')));
-    }
-
-    let p = elemento('p', 'Quer a versão atual, direto da Microsoft? ');
-    let l = elemento('a', 'Use o nosso assistente');
-    l.href = 'https://www.kingtecnologia.com/baixar-iso-windows/';
-    l.target = '_blank';
-    l.rel = 'noopener';
-    p.appendChild(l);
-    p.appendChild(document.createTextNode('.'));
-    msContent.appendChild(p);
-
-    let b = elemento('button', 'Tentar outro idioma na Microsoft');
-    b.onclick = function () { pedirMicrosoft(id); };
-    msContent.appendChild(b);
-}
-
-function addTableElement(table, value, data) {
-    let a = document.createElement('a')
-    a.href = "#" + value;
-    a.setAttribute("onClick", "prepareDownload(" + value + ");");
-    a.appendChild(document.createTextNode(data[value]))
-
-    let tr = table.insertRow();
-
-    let td = tr.insertCell();
-    td.appendChild(a);
-
-    let td2 = tr.insertCell();
-    td2.appendChild(document.createTextNode(value))
-}
-
-function createTable(data, search) {
-    let table = document.getElementById('products-table-body');
-    let regex = new RegExp('' + search + '', 'ig');
-
-    table.innerHTML = "";
-
-    for (value in data) {
-        if (data[value].match(regex) == null)
-            continue;
-
-        addTableElement(table, value, data);
-    }
-}
-
-function updateResults() {
-    let search = document.getElementById('search-products');
-    createTable(availableProducts, search.value);
-}
-
-function setSearch(query) {
-    let search = document.getElementById('search-products');
-    search.value = search.value == query ? null : query;
-    updateResults();
-}
-
-function checkHash() {
-    let hash = window.location.hash;
-    if (hash.length == 0)
-        return
-
-    prepareDownload(hash.substring(1))
-}
-
-function preparePage(resp) {
-    availableProducts = JSON.parse(resp);
-    if (!availableProducts) {
-        pleaseWait.style.display = 'none';
-        processingError.style.display = 'block';
-        return;
-    }
-
-    pleaseWait.style.display = 'none';
-    productsList.style.display = 'block';
-
-    updateResults();
-    checkHash();
-}
-
-sessionId.value = uuidv4();
-
-let xhr = new XMLHttpRequest();
-
-xhr.onload = function () {
-    if (this.status != 200) {
-        pleaseWait.style.display = 'none';
-        processingError.style.display = 'block';
-        return;
-    }
-
-    preparePage(this.responseText);
-};
-
-xhr.open("GET", 'data/products.json', true);
-
-// Carrega antes a lista de arquivos guardados. Se ela falhar, a página segue só com a Microsoft.
-fetch('data/arquivos.json')
-    .then(function (r) { return r.ok ? r.json() : {}; })
-    .then(function (d) { arquivos = d; })
-    .catch(function () { })
-    .then(function () { xhr.send(); });
-
-pleaseWait.style.display = 'block';
+})();
