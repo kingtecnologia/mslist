@@ -1,12 +1,13 @@
 ISOs do Windows em português
 ============================
-Quadro de downloads usado em https://www.kingtecnologia.com/download/.
 
-Os links ficam em `data/versoes.json`. Para trocar ou incluir uma versão, edite só esse arquivo.
-Item sem `bytes` é um link para a página oficial; com `bytes`, é um arquivo do Internet Archive.
+Página de downloads do Windows 11, Windows 10 e Windows 8.1 em português do Brasil, usada no site [KingTecnologia](https://www.kingtecnologia.com/download/assunto/windows-linux-e-isos/).
 
-Endereços: `#26h2` abre uma versão, `#2618-32` mostra primeiro o arquivo de 32 bits e, sem `#`, aparece a lista.
+Para cada versão, a página mostra se ela ainda recebe atualizações, o tamanho do arquivo e, quando disponível, o código SHA-256 da Microsoft para conferir a ISO.
+
+Precisa de ajuda para instalar? Use o [assistente de ISO do Windows](https://www.kingtecnologia.com/baixar-iso-windows/).
 
 Licença
 -------
-Baseado em https://github.com/gravesoft/msdl. GNU Affero General Public License, versão 3.
+
+GNU Affero General Public License, versão 3.
